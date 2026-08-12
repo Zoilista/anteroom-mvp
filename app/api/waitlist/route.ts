@@ -22,11 +22,11 @@ const FROM_EMAIL =
 
 function thankYouEmail(email: string): string {
   return `<!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Listeye hoş geldin — Anteroom</title>
+  <title>You're on the list — Anteroom</title>
 </head>
 <body style="margin:0;padding:0;background:#F6F4EF;font-family:'Inter',-apple-system,sans-serif;color:#1B1B19;">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:48px 0;">
@@ -59,30 +59,30 @@ function thankYouEmail(email: string): string {
           <tr>
             <td style="padding:40px 40px 32px;">
               <p style="font-family:monospace;font-size:11px;letter-spacing:0.04em;text-transform:lowercase;color:#8A8780;margin:0 0 20px;">
-                erken erişim listesi
+                early access
               </p>
               <h1 style="font-size:26px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;margin:0 0 16px;color:#1B1B19;">
-                Listedesin. 🎉
+                You're in. 🎉
               </h1>
               <p style="font-size:15px;line-height:1.65;color:#4a4944;margin:0 0 24px;">
-                Merhaba,<br/><br/>
-                <strong>${email}</strong> adresin Anteroom erken erişim listesine eklendi.
-                İlk davetler hazır olduğunda sana doğrudan yazacağız.
+                Hi,<br/><br/>
+                <strong>${email}</strong> has been added to the Anteroom early access list.
+                We'll reach out directly when the first invites are ready.
               </p>
 
               <div style="background:#DCEEE8;border:1px solid #b8ddd2;border-radius:10px;padding:20px 24px;margin:0 0 28px;">
                 <p style="font-family:monospace;font-size:11px;letter-spacing:0.04em;text-transform:lowercase;color:#0b5643;margin:0 0 8px;">
-                  ne bekliyorsun?
+                  what to expect
                 </p>
                 <p style="font-size:14px;line-height:1.55;color:#1c3a32;margin:0;">
-                  Anteroom; takvimindeki her görüşmeden önce <strong>toplantı brief'i</strong> hazırlar,
-                  riskli dealleri önceden işaretler ve follow-up taslaklarını senin onayınla gönderir.
-                  5–50 kişilik B2B ekipler için tasarlandı.
+                  Anteroom briefs you before every meeting on your calendar with a <strong>context summary</strong>,
+                  flags at-risk deals early, and sends follow-ups with your approval.
+                  Built for B2B teams of 5–50.
                 </p>
               </div>
 
               <p style="font-size:14px;color:#8A8780;margin:0;">
-                Soru veya önerilerin için yanıt olarak bu maile yazabilirsin.
+                Have a question or idea? Just reply to this email.
               </p>
             </td>
           </tr>
@@ -91,8 +91,7 @@ function thankYouEmail(email: string): string {
           <tr>
             <td style="border-top:1px solid #E4E1D9;padding:20px 40px;">
               <p style="font-size:12px;color:#8A8780;margin:0;">
-                anteroom, 2026 ·
-                <a href="mailto:hello@anteroom.so" style="color:#0F6E56;text-decoration:none;">hello@anteroom.so</a>
+                anteroom, 2026
               </p>
             </td>
           </tr>
@@ -116,7 +115,7 @@ export async function POST(req: NextRequest) {
 
   if (!allowed) {
     return NextResponse.json(
-      { error: "Çok fazla istek. Bir dakika sonra tekrar dene." },
+      { error: "Too many requests. Please wait a moment and try again." },
       {
         status: 429,
         headers: {
@@ -131,7 +130,7 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Geçersiz istek gövdesi." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
   const email =
@@ -139,7 +138,7 @@ export async function POST(req: NextRequest) {
 
   if (!email || !EMAIL_REGEX.test(email)) {
     return NextResponse.json(
-      { error: "Geçerli bir e-posta adresi gir." },
+      { error: "Please enter a valid email address." },
       { status: 400 }
     );
   }
@@ -162,13 +161,13 @@ export async function POST(req: NextRequest) {
     if (err instanceof MongoServerError && err.code === 11000) {
       // Duplicate key — email already registered
       return NextResponse.json(
-        { error: "Bu e-posta zaten listede." },
+        { error: "This email is already on the list." },
         { status: 409 }
       );
     }
     console.error("[waitlist] MongoDB error:", err);
     return NextResponse.json(
-      { error: "Bir hata oluştu, lütfen tekrar dene." },
+      { error: "Something went wrong. Please try again." },
       { status: 500 }
     );
   }
@@ -179,7 +178,7 @@ export async function POST(req: NextRequest) {
     await resend.emails.send({
       from: FROM_EMAIL,
       to: email,
-      subject: "Anteroom erken erişim listesine hoş geldin 🎉",
+      subject: "You're on the Anteroom early access list 🎉",
       html: thankYouEmail(email),
     });
   } catch (err) {
@@ -188,7 +187,7 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json(
-    { message: `Teşekkürler — ${email} listeye eklendi.` },
+    { message: `You're on the list — we'll be in touch.` },
     { status: 201 }
   );
 }
