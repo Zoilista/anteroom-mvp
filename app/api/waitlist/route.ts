@@ -1,3 +1,7 @@
+// Force Node.js runtime — the MongoDB driver requires net/TLS APIs not
+// available in the Edge runtime.
+export const runtime = "nodejs";
+
 import { NextRequest, NextResponse } from "next/server";
 import { MongoServerError } from "mongodb";
 import clientPromise from "@/lib/mongodb";
